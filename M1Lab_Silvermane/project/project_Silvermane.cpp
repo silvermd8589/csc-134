@@ -1,0 +1,274 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+
+using namespace std;
+//SETS THE DIRECTIONS ALLOWED
+enum Direction {
+NORTH,
+EAST,
+SOUTH,
+WEST,
+NUM_DIRECTIONS,
+};
+
+const string DIRECTION_NAMES[NUM_DIRECTIONS] = {
+    "north", "east", "south", "west"
+};
+
+enum Room {
+CAVE_ENTERANCE,
+TUNNEL_1,
+TUNNEL_2,
+WET_CAVE,
+DRY_CAVE,
+COLD_CAVE,
+BOSS_CAVE,
+NUM_ROOMS,
+};
+
+enum WEAPON {
+SWORD,
+CROSSBOW,
+AXE,
+RIFFLE,
+NUM_WEAPONS,
+};
+
+const string WEAPON_NAMES[NUM_WEAPONS] = {
+        "sword", "crossbow", "axe", "riffle"
+};
+const int INVENTORY = -2; // FOR INVENTORY SLOT
+int main()
+{
+    string roomNames[NUM_ROOMS] = {
+    "Cave Entrance",
+    "Tunnel 1",
+    "Tunnel 2",
+    "Wet Cave",
+    "Dry Cave",
+    "Cold Cave",
+    "Boss Cave",
+    };
+
+    string roomDescriptions[NUM_ROOMS] = {
+    "A wide opening with a sign that reads BEWARE ENTER AT YOUR OWN RISK",
+    "A long dark tunnel with noises echoing all around, with boxes all round",
+    "A long dark tunnel with noises echoing all around, with boxes all round",
+    "A Wet Cave that holds a monster that is big and growling",
+    "A Dry Cave that is so dry you need Chap-Stick also there is something that is hiding in the sand",
+    "A Cold Cave full of snow and ice. There is something making noise but you can not see it",
+    "This is the Boss Cave beware i hope you got a weapon!",
+    };
+
+    string weaponNames[NUM_WEAPONS] = {
+    "Sword",
+    "Crossbow",
+    "Axe",
+    "Riffle",
+    };
+
+    string weaponDescriptions[NUM_WEAPONS] = {
+    "A sharp point piece of metal with a handle hit, point is 5",
+    "A piece of wood with a flexible metal in front, a piece of string pulling the metal back and a trigger, hit point is 6 ",
+    "A wooden handle with a sharp metal head, hit point is 7",
+    "A long piece of metal with wooden grip that shoots metal balls, hit point is 10",
+    };
+
+    int connections[NUM_ROOMS][NUM_DIRECTIONS];
+    for (int i = 0; i < NUM_ROOMS; i++) {
+        for (int j = 0; j < NUM_DIRECTIONS; j++) {
+            connections[i][j] = -1;
+        }
+    }
+
+    connections[CAVE_ENTERANCE][EAST] = TUNNEL_1;
+
+    connections[TUNNEL_1][NORTH] = WET_CAVE;
+    connections[WET_CAVE][SOUTH] = TUNNEL_1;
+    connections[TUNNEL_1][SOUTH] = DRY_CAVE;
+    connections[DRY_CAVE][NORTH] = TUNNEL_1;
+    connections[TUNNEL_1][EAST]  = TUNNEL_2;
+    connections[TUNNEL_2][WEST] = TUNNEL_1;
+    connections[TUNNEL_2][NORTH] = COLD_CAVE;
+    connections[COLD_CAVE][SOUTH] = TUNNEL_2;
+    connections[TUNNEL_2][EAST]  = BOSS_CAVE;
+
+    // Weapons inside the four boxes
+    int boxWeapons[4] = {
+        SWORD,
+        AXE,
+        CROSSBOW,
+        RIFFLE
+    };
+
+    // Track opened boxes and collected weapons
+    bool boxOpened[4] = {};
+    bool weaponTaken[4] = {};
+
+    // Player inventory
+    bool hasWeapon[NUM_WEAPONS] = {};
+
+    int boxRooms[4] = {
+    TUNNEL_1,
+    TUNNEL_1,
+    TUNNEL_2,
+    TUNNEL_2
+};
+
+    int currentRoom = CAVE_ENTERANCE;
+    bool gameRunning = true;
+
+    while (gameRunning) {
+        cout << roomNames[currentRoom] << endl;
+        cout << roomDescriptions[currentRoom] << endl;
+        cout << "\nType 'inventory' to check your weapons." << endl;
+        // Check if there are boxes in the room
+bool hasBoxes = false;
+
+for (int i = 0; i < 4; i++) {
+    if (boxRooms[i] == currentRoom && !weaponTaken[i]) {
+        hasBoxes = true;
+    }
+}
+
+if (hasBoxes) {
+    cout << "\nYou see some boxes in this room!" << endl;
+    cout << "Type 'open' to open a box." << endl;
+    cout << "Type 'take' to collect the weapon." << endl;
+}
+
+          cout << "Exits: ";
+        bool hasExits = false;
+        for (int dir = 0; dir < NUM_DIRECTIONS; dir++) {
+            if (connections[currentRoom][dir] != -1) {
+                cout << DIRECTION_NAMES[dir] << " ";
+                hasExits = true;
+            }
+        }
+     if (!hasExits) {
+            cout << "none";
+        }
+        cout << endl;
+
+        string command;
+        cout << "\nWhat would you like to do? ";
+        if (!(cin >> command)) {
+        break;
+}
+
+// Convert command to lowercase
+for (int i = 0; i < command.length(); i++) {
+    command[i] = tolower(command[i]);
+}
+
+
+
+// Convert command to lowercase
+for (int i = 0; i < command.length(); i++) {
+    command[i] = tolower(command[i]);
+}
+
+
+// Find the direction
+int direction = -1;
+
+for (int i = 0; i < NUM_DIRECTIONS; i++) {
+    if (command == DIRECTION_NAMES[i]) {
+        direction = i;
+        break;
+    }
+}
+
+// OPEN BOX COMMAND
+if (command == "open") {
+
+    bool foundBox = false;
+
+    for (int i = 0; i < 4; i++) {
+
+        if (boxRooms[i] == currentRoom && !boxOpened[i]) {
+
+            boxOpened[i] = true;
+            foundBox = true;
+
+            cout << "You opened box " << i + 1 << "!" << endl;
+            cout << "Inside you found a "
+                 << weaponNames[boxWeapons[i]] << "!" << endl;
+
+            break;
+        }
+    }
+
+    if (!foundBox) {
+        cout << "No unopened boxes here!" << endl;
+    }
+}
+
+// TAKE WEAPON COMMAND
+else if (command == "take") {
+
+    bool foundWeapon = false;
+
+    for (int i = 0; i < 4; i++) {
+
+        if (boxRooms[i] == currentRoom &&
+            boxOpened[i] && !weaponTaken[i]) {
+
+            int weapon = boxWeapons[i];
+
+            hasWeapon[weapon] = true;
+            weaponTaken[i] = true;
+            foundWeapon = true;
+
+            cout << "You picked up the "
+                 << weaponNames[weapon] << "!" << endl;
+
+            break;
+        }
+    }
+
+    if (!foundWeapon) {
+        cout << "No available weapons to collect!" << endl;
+    }
+}
+
+// INVENTORY COMMAND
+else if (command == "inventory") {
+
+    cout << "Your inventory:" << endl;
+
+    bool empty = true;
+
+    for (int i = 0; i < NUM_WEAPONS; i++) {
+
+        if (hasWeapon[i]) {
+            cout << weaponNames[i] << endl;
+            empty = false;
+        }
+    }
+
+    if (empty) {
+        cout << "Your inventory is empty!" << endl;
+    }
+}
+
+// MOVEMENT COMMAND
+else if (direction != -1) {
+
+    if (connections[currentRoom][direction] != -1) {
+        currentRoom = connections[currentRoom][direction];
+    }
+    else {
+        cout << "You cannot go that way!" << endl;
+    }
+}
+
+else {
+    cout << "Invalid command!" << endl;
+}
+
+    }
+
+    return 0;
+}
