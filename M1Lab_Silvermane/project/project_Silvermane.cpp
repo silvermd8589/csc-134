@@ -115,6 +115,40 @@ int main()
     TUNNEL_2,
     TUNNEL_2
 };
+// PLAYER HEALTH
+int playerHealth = 100;
+
+// MONSTER HEALTH
+int monsterHealth[NUM_ROOMS] = {};
+
+monsterHealth[WET_CAVE] = 30;
+monsterHealth[DRY_CAVE] = 25;
+monsterHealth[COLD_CAVE] = 35;
+monsterHealth[BOSS_CAVE] = 60;
+
+// MONSTER NAMES
+string monsterNames[NUM_ROOMS];
+
+monsterNames[WET_CAVE] = "Cave Beast";
+monsterNames[DRY_CAVE] = "Sand Monster";
+monsterNames[COLD_CAVE] = "Ice Monster";
+monsterNames[BOSS_CAVE] = "Demon Boss";
+
+// MONSTER ATTACK DAMAGE
+int monsterDamage[NUM_ROOMS] = {};
+
+monsterDamage[WET_CAVE] = 5;
+monsterDamage[DRY_CAVE] = 4;
+monsterDamage[COLD_CAVE] = 6;
+monsterDamage[BOSS_CAVE] = 10;
+
+// WEAPON DAMAGE
+int weaponDamage[NUM_WEAPONS] = {
+    5, //sword
+    6, //crossbow
+    7, //axe
+    10, //riffle
+};
 
     int currentRoom = CAVE_ENTERANCE;
     bool gameRunning = true;
@@ -122,6 +156,18 @@ int main()
     while (gameRunning) {
         cout << roomNames[currentRoom] << endl;
         cout << roomDescriptions[currentRoom] << endl;
+        // SHOW MONSTER
+if (monsterHealth[currentRoom] > 0) {
+    cout << "\nA " << monsterNames[currentRoom]
+         << " is here!" << endl;
+
+    cout << "Monster Health: "
+         << monsterHealth[currentRoom] << endl;
+
+    cout << "Type 'attack' to fight!" << endl;
+}
+
+cout << "Your Health: " << playerHealth << endl;
         cout << "\nType 'inventory' to check your weapons." << endl;
         // Check if there are boxes in the room
 bool hasBoxes = false;
@@ -252,6 +298,87 @@ else if (command == "inventory") {
         cout << "Your inventory is empty!" << endl;
     }
 }
+
+
+// PLAYER ATTACK COMMAND
+else if (command == "attack") {
+
+    if (monsterHealth[currentRoom] <= 0) {
+        cout << "There is no monster to fight here!" << endl;
+    }
+    else {
+
+        // Find the strongest weapon in inventory
+        int bestWeapon = -1;
+
+        for (int i = 0; i < NUM_WEAPONS; i++) {
+
+            if (hasWeapon[i]) {
+
+                if (bestWeapon == -1 ||
+                    weaponDamage[i] > weaponDamage[bestWeapon]) {
+
+                    bestWeapon = i;
+                }
+            }
+        }
+
+        // Check if player has a weapon
+        if (bestWeapon == -1) {
+            cout << "You have no weapons! You cannot fight!" << endl;
+        }
+        else {
+
+            // PLAYER ATTACKS
+            cout << "\nYou attack the "
+                 << monsterNames[currentRoom] << " with your "
+                 << weaponNames[bestWeapon] << "!" << endl;
+
+            monsterHealth[currentRoom] -= weaponDamage[bestWeapon];
+
+            cout << "You dealt "
+                 << weaponDamage[bestWeapon] << " damage!" << endl;
+
+            // Check if monster is defeated
+            if (monsterHealth[currentRoom] <= 0) {
+
+                monsterHealth[currentRoom] = 0;
+
+                cout << "\nYou defeated the "
+                     << monsterNames[currentRoom] << "!" << endl;
+            }
+
+            else {
+
+                // MONSTER FIGHTS BACK
+                cout << "\nThe "
+                     << monsterNames[currentRoom]
+                     << " attacks you!" << endl;
+
+                playerHealth -= monsterDamage[currentRoom];
+
+                cout << "The monster dealt "
+                     << monsterDamage[currentRoom]
+                     << " damage!" << endl;
+
+                if (playerHealth <= 0) {
+
+                    playerHealth = 0;
+
+                    cout << "\nYou have been defeated!" << endl;
+                    cout << "GAME OVER!" << endl;
+
+                    gameRunning = false;
+                }
+                else {
+                    cout << "Your remaining health: "
+                         << playerHealth << endl;
+                }
+            }
+        }
+    }
+}
+
 
 // MOVEMENT COMMAND
 else if (direction != -1) {
