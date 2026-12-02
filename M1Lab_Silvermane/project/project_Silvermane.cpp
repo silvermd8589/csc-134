@@ -2,6 +2,17 @@
 #include <string>
 #include <cctype>
 
+/*
+Notes for bugfixes, etc.
+- Keep player out of boss room until...? (kill other monsters?)
+- add potions and a use/drink command -- works like weapons but in reverse (add to your HP)
+
+
+
+
+*/
+
+
 using namespace std;
 //SETS THE DIRECTIONS ALLOWED
 enum Direction {
