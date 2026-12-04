@@ -5,186 +5,176 @@
 /*
 Notes for bugfixes, etc.
 - Keep player out of boss room until...? (kill other monsters?)
-- add potions and a use/drink command -- works like weapons but in reverse (add to your HP)
+- add potions and a use/drink command -- works like weapons but in reverse (add
+to your HP)
 
 
 
 
 */
 
-
 using namespace std;
-//SETS THE DIRECTIONS ALLOWED
+// SETS THE DIRECTIONS ALLOWED
 enum Direction {
-NORTH,
-EAST,
-SOUTH,
-WEST,
-NUM_DIRECTIONS,
+  NORTH,
+  EAST,
+  SOUTH,
+  WEST,
+  NUM_DIRECTIONS,
 };
 
-const string DIRECTION_NAMES[NUM_DIRECTIONS] = {
-    "north", "east", "south", "west"
-};
+const string DIRECTION_NAMES[NUM_DIRECTIONS] = {"north", "east", "south",
+                                                "west"};
 
 enum Room {
-CAVE_ENTERANCE,
-TUNNEL_1,
-TUNNEL_2,
-WET_CAVE,
-DRY_CAVE,
-COLD_CAVE,
-BOSS_CAVE,
-NUM_ROOMS,
+  CAVE_ENTERANCE,
+  TUNNEL_1,
+  TUNNEL_2,
+  WET_CAVE,
+  DRY_CAVE,
+  COLD_CAVE,
+  BOSS_CAVE,
+  NUM_ROOMS,
 };
 
 enum WEAPON {
-SWORD,
-CROSSBOW,
-AXE,
-RIFFLE,
-NUM_WEAPONS,
+  SWORD,
+  CROSSBOW,
+  AXE,
+  RIFFLE,
+  NUM_WEAPONS,
 };
 
-const string WEAPON_NAMES[NUM_WEAPONS] = {
-        "sword", "crossbow", "axe", "riffle"
-};
+const string WEAPON_NAMES[NUM_WEAPONS] = {"sword", "crossbow", "axe", "riffle"};
 const int INVENTORY = -2; // FOR INVENTORY SLOT
-int main()
-{
-    string roomNames[NUM_ROOMS] = {
-    "Cave Entrance",
-    "Tunnel 1",
-    "Tunnel 2",
-    "Wet Cave",
-    "Dry Cave",
-    "Cold Cave",
-    "Boss Cave",
-    };
+int main() {
+  string roomNames[NUM_ROOMS] = {
+      "Cave Entrance",
+      "Tunnel 1",
+      "Tunnel 2",
+      "Wet Cave",
+      "Dry Cave",
+      "Cold Cave",
+      "Boss Cave",
+  };
 
-    string roomDescriptions[NUM_ROOMS] = {
-    "A wide opening with a sign that reads BEWARE ENTER AT YOUR OWN RISK",
-    "A long dark tunnel with noises echoing all around, with boxes all round",
-    "A long dark tunnel with noises echoing all around, with boxes all round",
-    "A Wet Cave that holds a monster that is big and growling",
-    "A Dry Cave that is so dry you need Chap-Stick also there is something that is hiding in the sand",
-    "A Cold Cave full of snow and ice. There is something making noise but you can not see it",
-    "This is the Boss Cave beware i hope you got a weapon!",
-    };
+  string roomDescriptions[NUM_ROOMS] = {
+      "A wide opening with a sign that reads BEWARE ENTER AT YOUR OWN RISK",
+      "A long dark tunnel with noises echoing all around, with boxes all round",
+      "A long dark tunnel with noises echoing all around, with boxes all round",
+      "A Wet Cave that holds a monster that is big and growling",
+      "A Dry Cave that is so dry you need Chap-Stick also there is something "
+      "that is hiding in the sand",
+      "A Cold Cave full of snow and ice. There is something making noise but "
+      "you can not see it",
+      "This is the Boss Cave beware i hope you got a weapon!",
+  };
 
-    string weaponNames[NUM_WEAPONS] = {
-    "Sword",
-    "Crossbow",
-    "Axe",
-    "Riffle",
-    };
+  string weaponNames[NUM_WEAPONS] = {
+      "Sword",
+      "Crossbow",
+      "Axe",
+      "Riffle",
+  };
 
-    string weaponDescriptions[NUM_WEAPONS] = {
-    "A sharp point piece of metal with a handle hit, point is 5",
-    "A piece of wood with a flexible metal in front, a piece of string pulling the metal back and a trigger, hit point is 6 ",
-    "A wooden handle with a sharp metal head, hit point is 7",
-    "A long piece of metal with wooden grip that shoots metal balls, hit point is 10",
-    };
+  string weaponDescriptions[NUM_WEAPONS] = {
+      "A sharp point piece of metal with a handle hit, point is 5",
+      "A piece of wood with a flexible metal in front, a piece of string "
+      "pulling the metal back and a trigger, hit point is 6 ",
+      "A wooden handle with a sharp metal head, hit point is 7",
+      "A long piece of metal with wooden grip that shoots metal balls, hit "
+      "point is 10",
+  };
 
-    int connections[NUM_ROOMS][NUM_DIRECTIONS];
-    for (int i = 0; i < NUM_ROOMS; i++) {
-        for (int j = 0; j < NUM_DIRECTIONS; j++) {
-            connections[i][j] = -1;
-        }
+  int connections[NUM_ROOMS][NUM_DIRECTIONS];
+  for (int i = 0; i < NUM_ROOMS; i++) {
+    for (int j = 0; j < NUM_DIRECTIONS; j++) {
+      connections[i][j] = -1;
     }
+  }
 
-    connections[CAVE_ENTERANCE][EAST] = TUNNEL_1;
+  connections[CAVE_ENTERANCE][EAST] = TUNNEL_1;
 
-    connections[TUNNEL_1][NORTH] = WET_CAVE;
-    connections[WET_CAVE][SOUTH] = TUNNEL_1;
-    connections[TUNNEL_1][SOUTH] = DRY_CAVE;
-    connections[DRY_CAVE][NORTH] = TUNNEL_1;
-    connections[TUNNEL_1][EAST]  = TUNNEL_2;
-    connections[TUNNEL_2][WEST] = TUNNEL_1;
-    connections[TUNNEL_2][NORTH] = COLD_CAVE;
-    connections[COLD_CAVE][SOUTH] = TUNNEL_2;
-    connections[TUNNEL_2][EAST]  = BOSS_CAVE;
+  connections[TUNNEL_1][NORTH] = WET_CAVE;
+  connections[WET_CAVE][SOUTH] = TUNNEL_1;
+  connections[TUNNEL_1][SOUTH] = DRY_CAVE;
+  connections[DRY_CAVE][NORTH] = TUNNEL_1;
+  connections[TUNNEL_1][EAST] = TUNNEL_2;
+  connections[TUNNEL_2][WEST] = TUNNEL_1;
+  connections[TUNNEL_2][NORTH] = COLD_CAVE;
+  connections[COLD_CAVE][SOUTH] = TUNNEL_2;
+  connections[TUNNEL_2][EAST] = BOSS_CAVE;
 
-    // Weapons inside the four boxes
-    int boxWeapons[4] = {
-        SWORD,
-        AXE,
-        CROSSBOW,
-        RIFFLE
-    };
+  // Weapons inside the four boxes
+  int boxWeapons[4] = {SWORD, AXE, CROSSBOW, RIFFLE};
 
-    // Track opened boxes and collected weapons
-    bool boxOpened[4] = {};
-    bool weaponTaken[4] = {};
+  // Track opened boxes and collected weapons
+  bool boxOpened[4] = {};
+  bool weaponTaken[4] = {};
 
-    // Player inventory
-    bool hasWeapon[NUM_WEAPONS] = {};
+  // Player inventory
+  bool hasWeapon[NUM_WEAPONS] = {};
 
-    int boxRooms[4] = {
-    TUNNEL_1,
-    TUNNEL_1,
-    TUNNEL_2,
-    TUNNEL_2
-};
-// PLAYER HEALTH
-// PLAYER INFORMATION
-string playerName;
-string playerClass;
-string classChoice;
+  int boxRooms[4] = {TUNNEL_1, TUNNEL_1, TUNNEL_2, TUNNEL_2};
+  // PLAYER HEALTH
+  // PLAYER INFORMATION
+  string playerName;
+  string playerClass;
+  string classChoice;
 
-// PLAYER HEALTH
-int MAX_HEALTH = 100;
-int playerHealth = 100;
+  // PLAYER HEALTH
+  int MAX_HEALTH = 100;
+  int playerHealth = 100;
 
-// PLAYER DAMAGE BONUS
-int bonusDamage = 0;
+  // PLAYER DAMAGE BONUS
+  int bonusDamage = 0;
 
-// POTIONS
-int healthPotions = 1;
-int POTION_HEALING = 30;
+  // POTIONS
+  int healthPotions = 1;
+  int POTION_HEALING = 30;
 
-// MONSTER HEALTH
-int monsterHealth[NUM_ROOMS] = {};
+  // MONSTER HEALTH
+  int monsterHealth[NUM_ROOMS] = {};
 
-monsterHealth[WET_CAVE] = 30;
-monsterHealth[DRY_CAVE] = 25;
-monsterHealth[COLD_CAVE] = 35;
-monsterHealth[BOSS_CAVE] = 60;
+  monsterHealth[WET_CAVE] = 30;
+  monsterHealth[DRY_CAVE] = 25;
+  monsterHealth[COLD_CAVE] = 35;
+  monsterHealth[BOSS_CAVE] = 60;
 
-// MONSTER NAMES
-string monsterNames[NUM_ROOMS];
+  // MONSTER NAMES
+  string monsterNames[NUM_ROOMS];
 
-monsterNames[WET_CAVE] = "Cave Beast";
-monsterNames[DRY_CAVE] = "Sand Monster";
-monsterNames[COLD_CAVE] = "Ice Monster";
-monsterNames[BOSS_CAVE] = "Demon Boss";
+  monsterNames[WET_CAVE] = "Cave Beast";
+  monsterNames[DRY_CAVE] = "Sand Monster";
+  monsterNames[COLD_CAVE] = "Ice Monster";
+  monsterNames[BOSS_CAVE] = "Demon Boss";
 
-// MONSTER ATTACK DAMAGE
-int monsterDamage[NUM_ROOMS] = {};
+  // MONSTER ATTACK DAMAGE
+  int monsterDamage[NUM_ROOMS] = {};
 
-monsterDamage[WET_CAVE] = 5;
-monsterDamage[DRY_CAVE] = 4;
-monsterDamage[COLD_CAVE] = 6;
-monsterDamage[BOSS_CAVE] = 10;
+  monsterDamage[WET_CAVE] = 5;
+  monsterDamage[DRY_CAVE] = 4;
+  monsterDamage[COLD_CAVE] = 6;
+  monsterDamage[BOSS_CAVE] = 10;
 
-// WEAPON DAMAGE
-int weaponDamage[NUM_WEAPONS] = {
-    5, //sword
-    6, //crossbow
-    7, //axe
-    10, //riffle
-};
-    // CHARACTER CREATION
-cout << "==============================" << endl;
-cout << "      WELCOME TO THE CAVE     " << endl;
-cout << "==============================" << endl;
+  // WEAPON DAMAGE
+  int weaponDamage[NUM_WEAPONS] = {
+      5,  // sword
+      6,  // crossbow
+      7,  // axe
+      10, // riffle
+  };
+  // CHARACTER CREATION
+  cout << "==============================" << endl;
+  cout << "      WELCOME TO THE CAVE     " << endl;
+  cout << "==============================" << endl;
 
-// PLAYER NAME
-cout << "\nEnter your character's name: ";
-getline(cin, playerName);
+  // PLAYER NAME
+  cout << "\nEnter your character's name: ";
+  getline(cin, playerName);
 
-// CLASS SELECTION
-while (playerClass.empty()) {
+  // CLASS SELECTION
+  while (playerClass.empty()) {
 
     cout << "\nSelect your character class:" << endl;
     cout << "1. Warrior" << endl;
@@ -194,152 +184,157 @@ while (playerClass.empty()) {
     cout << "\nEnter your choice: ";
 
     if (!(cin >> classChoice)) {
-        return 0;
+      return 0;
     }
 
     if (classChoice == "1") {
 
-        playerClass = "Warrior";
-        MAX_HEALTH = 120;
-        bonusDamage = 2;
-        healthPotions = 1;
+      playerClass = "Warrior";
+      MAX_HEALTH = 120;
+      bonusDamage = 2;
+      healthPotions = 1;
+    } else if (classChoice == "2") {
+
+      playerClass = "Ranger";
+      MAX_HEALTH = 90;
+      bonusDamage = 4;
+      healthPotions = 1;
+    } else if (classChoice == "3") {
+
+      playerClass = "Healer";
+      MAX_HEALTH = 100;
+      bonusDamage = 0;
+      healthPotions = 3;
+      POTION_HEALING = 40;
+    } else {
+      cout << "Invalid class! Please try again." << endl;
     }
-    else if (classChoice == "2") {
+  }
 
-        playerClass = "Ranger";
-        MAX_HEALTH = 90;
-        bonusDamage = 4;
-        healthPotions = 1;
+  // SET STARTING HEALTH
+  playerHealth = MAX_HEALTH;
+
+  // DISPLAY CHARACTER INFORMATION
+  cout << "\nWelcome, " << playerName << "!" << endl;
+  cout << "Class: " << playerClass << endl;
+  cout << "Health: " << playerHealth << endl;
+  cout << "Bonus Damage: " << bonusDamage << endl;
+  cout << "Health Potions: " << healthPotions << endl;
+
+  cout << "\nYour adventure begins!" << endl;
+  int currentRoom = CAVE_ENTERANCE;
+  bool gameRunning = true;
+
+  while (gameRunning) {
+    cout << roomNames[currentRoom] << endl;
+    cout << roomDescriptions[currentRoom] << endl;
+    // SHOW MONSTER
+    if (monsterHealth[currentRoom] > 0) {
+      cout << "\nA " << monsterNames[currentRoom] << " is here!" << endl;
+
+      cout << "Monster Health: " << monsterHealth[currentRoom] << endl;
+
+      cout << "Type 'attack' to fight!" << endl;
     }
-    else if (classChoice == "3") {
 
-        playerClass = "Healer";
-        MAX_HEALTH = 100;
-        bonusDamage = 0;
-        healthPotions = 3;
-        POTION_HEALING = 40;
-    }
-    else {
-        cout << "Invalid class! Please try again." << endl;
-    }
-}
-
-// SET STARTING HEALTH
-playerHealth = MAX_HEALTH;
-
-// DISPLAY CHARACTER INFORMATION
-cout << "\nWelcome, " << playerName << "!" << endl;
-cout << "Class: " << playerClass << endl;
-cout << "Health: " << playerHealth << endl;
-cout << "Bonus Damage: " << bonusDamage << endl;
-cout << "Health Potions: " << healthPotions << endl;
-
-cout << "\nYour adventure begins!" << endl;
-    int currentRoom = CAVE_ENTERANCE;
-    bool gameRunning = true;
-
-    while (gameRunning) {
-        cout << roomNames[currentRoom] << endl;
-        cout << roomDescriptions[currentRoom] << endl;
-        // SHOW MONSTER
-if (monsterHealth[currentRoom] > 0) {
-    cout << "\nA " << monsterNames[currentRoom]
-         << " is here!" << endl;
-
-    cout << "Monster Health: "
-         << monsterHealth[currentRoom] << endl;
-
-    cout << "Type 'attack' to fight!" << endl;
-}
-
-// DISPLAY PLAYER STATUS
-cout << "\n------------------------------" << endl;
-cout << "Name: " << playerName << endl;
-cout << "Class: " << playerClass << endl;
-cout << "Health: " << playerHealth
-     << "/" << MAX_HEALTH << endl;
-cout << "Bonus Damage: " << bonusDamage << endl;
-cout << "Potions: " << healthPotions << endl;
-cout << "------------------------------" << endl;
-        cout << "\nType 'inventory' to check your weapons." << endl;
-        cout << "type 'use' to use an item" << endl;
-        // Check if there are boxes in the room
-bool hasBoxes = false;
-
-for (int i = 0; i < 4; i++) {
-    if (boxRooms[i] == currentRoom && !weaponTaken[i]) {
-        hasBoxes = true;
-    }
-}
-
-if (hasBoxes) {
-    cout << "\nYou see some boxes in this room!" << endl;
-    cout << "Type 'open' to open a box." << endl;
-    cout << "Type 'take' to collect the weapon." << endl;
-}
-
-          cout << "Exits: ";
-        bool hasExits = false;
-        for (int dir = 0; dir < NUM_DIRECTIONS; dir++) {
-            if (connections[currentRoom][dir] != -1) {
-                cout << DIRECTION_NAMES[dir] << " ";
-                hasExits = true;
-            }
-        }
-     if (!hasExits) {
-            cout << "none";
-        }
-        cout << endl;
-
-        string command;
-        cout << "\nWhat would you like to do? ";
-        if (!(cin >> command)) {
-        break;
-}
-
-// Convert command to lowercase
-for (int i = 0; i < command.length(); i++) {
-    command[i] = tolower(command[i]);
-}
-
-
-
-// Convert command to lowercase
-for (int i = 0; i < command.length(); i++) {
-    command[i] = tolower(command[i]);
-}
-
-
-// Find the direction
-int direction = -1;
-
-for (int i = 0; i < NUM_DIRECTIONS; i++) {
-    if (command == DIRECTION_NAMES[i]) {
-        direction = i;
-        break;
-    }
-}
-
-// OPEN BOX COMMAND
-if (command == "open") {
-
-    bool foundBox = false;
-
-    cout << "\nAvailable boxes:" << endl;
+    // DISPLAY PLAYER STATUS
+    cout << "\n------------------------------" << endl;
+    cout << "Name: " << playerName << endl;
+    cout << "Class: " << playerClass << endl;
+    cout << "Health: " << playerHealth << "/" << MAX_HEALTH << endl;
+    cout << "Bonus Damage: " << bonusDamage << endl;
+    cout << "Potions: " << healthPotions << endl;
+    cout << "------------------------------" << endl;
+    cout << "\nType 'inventory' to check your weapons." << endl;
+    cout << "type 'use' to use an item" << endl;
+    // Check if there are boxes in the room
+    // DISPLAY BOX INFORMATION
+    bool hasBoxes = false;
 
     for (int i = 0; i < 4; i++) {
 
+      if (boxRooms[i] == currentRoom) {
+
+        if (!hasBoxes) {
+          cout << "\nBoxes in this room:" << endl;
+          hasBoxes = true;
+        }
+
+        cout << "Box " << i + 1 << ": ";
+
+        if (weaponTaken[i]) {
+          cout << "Empty" << endl;
+        } else if (boxOpened[i]) {
+          cout << "Opened - " << weaponNames[boxWeapons[i]] << endl;
+        } else {
+          cout << "Unopened" << endl;
+        }
+      }
+    }
+
+    if (hasBoxes) {
+      cout << "Type 'open' to select a box." << endl;
+      cout << "Type 'take' to select a weapon." << endl;
+    }
+
+    cout << "Exits: ";
+    bool hasExits = false;
+    for (int dir = 0; dir < NUM_DIRECTIONS; dir++) {
+      if (connections[currentRoom][dir] != -1) {
+        cout << DIRECTION_NAMES[dir] << " ";
+        hasExits = true;
+      }
+    }
+    if (!hasExits) {
+      cout << "none";
+    }
+    cout << endl;
+
+    string command;
+    cout << "\nWhat would you like to do? ";
+    if (!(cin >> command)) {
+      break;
+    }
+
+    // Convert command to lowercase
+    for (int i = 0; i < command.length(); i++) {
+      command[i] = tolower(command[i]);
+    }
+
+    // Convert command to lowercase
+    for (int i = 0; i < command.length(); i++) {
+      command[i] = tolower(command[i]);
+    }
+
+    // Find the direction
+    int direction = -1;
+
+    for (int i = 0; i < NUM_DIRECTIONS; i++) {
+      if (command == DIRECTION_NAMES[i]) {
+        direction = i;
+        break;
+      }
+    }
+
+    // OPEN BOX COMMAND
+    if (command == "open") {
+
+      bool foundBox = false;
+
+      cout << "\nAvailable boxes:" << endl;
+
+      for (int i = 0; i < 4; i++) {
+
         if (boxRooms[i] == currentRoom && !boxOpened[i]) {
 
-            cout << i + 1 << ". Box " << i + 1 << endl;
-            foundBox = true;
+          cout << i + 1 << ". Box " << i + 1 << endl;
+          foundBox = true;
         }
-    }
+      }
 
-    if (!foundBox) {
+      if (!foundBox) {
         cout << "No unopened boxes here!" << endl;
-    }
-    else {
+      } else {
 
         string boxChoice;
         int selectedBox = -1;
@@ -349,57 +344,49 @@ if (command == "open") {
         cin >> boxChoice;
 
         for (int i = 0; i < 4; i++) {
-            if (boxChoice == to_string(i + 1)) {
-                selectedBox = i;
-                break;
-            }
+          if (boxChoice == to_string(i + 1)) {
+            selectedBox = i;
+            break;
+          }
         }
 
         if (boxChoice == "0") {
-            cout << "You decided not to open a box." << endl;
-        }
-        else if (selectedBox >= 0 &&
-                 boxRooms[selectedBox] == currentRoom &&
-                 !boxOpened[selectedBox]) {
+          cout << "You decided not to open a box." << endl;
+        } else if (selectedBox >= 0 && boxRooms[selectedBox] == currentRoom &&
+                   !boxOpened[selectedBox]) {
 
-            boxOpened[selectedBox] = true;
+          boxOpened[selectedBox] = true;
 
-            cout << "You opened box "
-                 << selectedBox + 1 << "!" << endl;
+          cout << "You opened box " << selectedBox + 1 << "!" << endl;
 
-            cout << "Inside you found a "
-                 << weaponNames[boxWeapons[selectedBox]]
-                 << "!" << endl;
+          cout << "Inside you found a " << weaponNames[boxWeapons[selectedBox]]
+               << "!" << endl;
+        } else {
+          cout << "That box is not available!" << endl;
         }
-        else {
-            cout << "That box is not available!" << endl;
-        }
+      }
     }
-}
-// TAKE WEAPON COMMAND
-else if (command == "take") {
+    // TAKE WEAPON COMMAND
+    else if (command == "take") {
 
-    bool foundWeapon = false;
+      bool foundWeapon = false;
 
-    cout << "\nAvailable weapons:" << endl;
+      cout << "\nAvailable weapons:" << endl;
 
-    for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < 4; i++) {
 
-        if (boxRooms[i] == currentRoom &&
-            boxOpened[i] && !weaponTaken[i]) {
+        if (boxRooms[i] == currentRoom && boxOpened[i] && !weaponTaken[i]) {
 
-            cout << i + 1 << ". "
-                 << weaponNames[boxWeapons[i]]
-                 << " (Box " << i + 1 << ")" << endl;
+          cout << i + 1 << ". " << weaponNames[boxWeapons[i]] << " (Box "
+               << i + 1 << ")" << endl;
 
-            foundWeapon = true;
+          foundWeapon = true;
         }
-    }
+      }
 
-    if (!foundWeapon) {
+      if (!foundWeapon) {
         cout << "No available weapons to collect!" << endl;
-    }
-    else {
+      } else {
 
         string weaponChoice;
         int selectedBox = -1;
@@ -409,237 +396,213 @@ else if (command == "take") {
         cin >> weaponChoice;
 
         for (int i = 0; i < 4; i++) {
-            if (weaponChoice == to_string(i + 1)) {
-                selectedBox = i;
-                break;
-            }
+          if (weaponChoice == to_string(i + 1)) {
+            selectedBox = i;
+            break;
+          }
         }
 
         if (weaponChoice == "0") {
-            cout << "You decided to leave the weapons." << endl;
-        }
-        else if (selectedBox >= 0 &&
-                 boxRooms[selectedBox] == currentRoom &&
-                 boxOpened[selectedBox] &&
-                 !weaponTaken[selectedBox]) {
+          cout << "You decided to leave the weapons." << endl;
+        } else if (selectedBox >= 0 && boxRooms[selectedBox] == currentRoom &&
+                   boxOpened[selectedBox] && !weaponTaken[selectedBox]) {
 
-            int weapon = boxWeapons[selectedBox];
+          int weapon = boxWeapons[selectedBox];
 
-            hasWeapon[weapon] = true;
-            weaponTaken[selectedBox] = true;
+          hasWeapon[weapon] = true;
+          weaponTaken[selectedBox] = true;
 
-            cout << "You picked up the "
-                 << weaponNames[weapon] << "!" << endl;
+          cout << "You picked up the " << weaponNames[weapon] << "!" << endl;
+        } else {
+          cout << "That weapon is not available!" << endl;
         }
-        else {
-            cout << "That weapon is not available!" << endl;
-        }
+      }
     }
-}
 
-// INVENTORY COMMAND
-else if (command == "inventory") {
+    // INVENTORY COMMAND
+    else if (command == "inventory") {
 
-    cout << "Your inventory:" << endl;
+      cout << "Your inventory:" << endl;
 
-    bool empty = true;
+      bool empty = true;
 
-    for (int i = 0; i < NUM_WEAPONS; i++) {
+      for (int i = 0; i < NUM_WEAPONS; i++) {
 
         if (hasWeapon[i]) {
-            cout << weaponNames[i] << endl;
-            empty = false;
+          cout << weaponNames[i] << endl;
+          empty = false;
         }
-    }
-    if (healthPotions > 0) {
-    cout << "Health Potion x" << healthPotions << endl;
-    empty = false;
-}
-    if (empty) {
+      }
+      if (healthPotions > 0) {
+        cout << "Health Potion x" << healthPotions << endl;
+        empty = false;
+      }
+      if (empty) {
         cout << "Your inventory is empty!" << endl;
+      }
     }
-}
-// USE ITEM COMMAND
-else if (command == "use") {
+    // USE ITEM COMMAND
+    else if (command == "use") {
 
-    string itemChoice;
+      string itemChoice;
 
-    cout << "What would you like to use? ";
-    cin >> itemChoice;
+      cout << "What would you like to use? ";
+      cin >> itemChoice;
 
-    // Convert selection to lowercase
-    for (int i = 0; i < itemChoice.length(); i++) {
+      // Convert selection to lowercase
+      for (int i = 0; i < itemChoice.length(); i++) {
         itemChoice[i] = tolower(itemChoice[i]);
-    }
+      }
 
-    if (itemChoice == "potion" || itemChoice == "healthpotion") {
+      if (itemChoice == "potion" || itemChoice == "healthpotion") {
 
         if (healthPotions <= 0) {
-            cout << "You do not have any health potions!" << endl;
+          cout << "You do not have any health potions!" << endl;
+        } else if (playerHealth >= MAX_HEALTH) {
+          cout << "Your health is already full!" << endl;
+        } else {
+
+          int oldHealth = playerHealth;
+
+          playerHealth += POTION_HEALING;
+
+          if (playerHealth > MAX_HEALTH) {
+            playerHealth = MAX_HEALTH;
+          }
+
+          healthPotions--;
+
+          cout << "\nYou drink a health potion!" << endl;
+          cout << "You restored " << playerHealth - oldHealth << " health!"
+               << endl;
+
+          cout << "Your health is now " << playerHealth << "/" << MAX_HEALTH
+               << endl;
+
+          cout << "Health potions remaining: " << healthPotions << endl;
         }
-        else if (playerHealth >= MAX_HEALTH) {
-            cout << "Your health is already full!" << endl;
-        }
-        else {
-
-            int oldHealth = playerHealth;
-
-            playerHealth += POTION_HEALING;
-
-            if (playerHealth > MAX_HEALTH) {
-                playerHealth = MAX_HEALTH;
-            }
-
-            healthPotions--;
-
-            cout << "\nYou drink a health potion!" << endl;
-            cout << "You restored "
-                 << playerHealth - oldHealth
-                 << " health!" << endl;
-
-            cout << "Your health is now "
-                 << playerHealth << "/" << MAX_HEALTH << endl;
-
-            cout << "Health potions remaining: "
-                 << healthPotions << endl;
-        }
-    }
-    else {
+      } else {
         cout << "You cannot use that item!" << endl;
+      }
     }
-}
 
-// PLAYER ATTACK COMMAND
-else if (command == "attack") {
+    // PLAYER ATTACK COMMAND
+    else if (command == "attack") {
 
-    if (monsterHealth[currentRoom] <= 0) {
+      if (monsterHealth[currentRoom] <= 0) {
         cout << "There is no monster to fight here!" << endl;
-    }
-    else {
+      } else {
 
-       // PLAYER WEAPON SELECTION
-int bestWeapon = -1;
-bool foundWeapon = false;
+        // PLAYER WEAPON SELECTION
+        int bestWeapon = -1;
+        bool foundWeapon = false;
 
-cout << "\nSelect your weapon:" << endl;
+        cout << "\nSelect your weapon:" << endl;
 
-for (int i = 0; i < NUM_WEAPONS; i++) {
+        for (int i = 0; i < NUM_WEAPONS; i++) {
 
-    if (hasWeapon[i]) {
+          if (hasWeapon[i]) {
 
-        cout << i + 1 << ". "
-             << weaponNames[i]
-             << " - Damage: "
-             << weaponDamage[i] + bonusDamage
-             << endl;
+            cout << i + 1 << ". " << weaponNames[i]
+                 << " - Damage: " << weaponDamage[i] + bonusDamage << endl;
 
-        foundWeapon = true;
-    }
-}
-
-if (!foundWeapon) {
-    cout << "You have no weapons!" << endl;
-    continue;
-}
-
-string weaponChoice;
-
-cout << "0. Cancel attack" << endl;
-cout << "Which weapon would you like to use? ";
-cin >> weaponChoice;
-
-if (weaponChoice == "0") {
-    cout << "You canceled your attack." << endl;
-    continue;
-}
-
-for (int i = 0; i < NUM_WEAPONS; i++) {
-
-    if (weaponChoice == to_string(i + 1) &&
-        hasWeapon[i]) {
-
-        bestWeapon = i;
-        break;
-    }
-}
-        // Check if player has a weapon
-        if (bestWeapon == -1) {
-            cout << "You have no weapons! You cannot fight!" << endl;
+            foundWeapon = true;
+          }
         }
-        else {
+
+        if (!foundWeapon) {
+          cout << "You have no weapons!" << endl;
+          continue;
+        }
+
+        string weaponChoice;
+
+        cout << "0. Cancel attack" << endl;
+        cout << "Which weapon would you like to use? ";
+        cin >> weaponChoice;
+
+        if (weaponChoice == "0") {
+          cout << "You canceled your attack." << endl;
+          continue;
+        }
+
+        for (int i = 0; i < NUM_WEAPONS; i++) {
+
+          if (weaponChoice == to_string(i + 1) && hasWeapon[i]) {
+
+            bestWeapon = i;
+            break;
+          }
+        }
+        // CHECK IF WEAPON SELECTION IS VALID
+        if (bestWeapon == -1) {
+          cout << "Invalid weapon selection!" << endl;
+        } else {
 
           // PLAYER ATTACKS
-cout << "\n" << playerName << " attacks the "
-     << monsterNames[currentRoom] << " with a "
-     << weaponNames[bestWeapon] << "!" << endl;
+          cout << "\n"
+               << playerName << " attacks the " << monsterNames[currentRoom]
+               << " with a " << weaponNames[bestWeapon] << "!" << endl;
 
-// CALCULATE TOTAL PLAYER DAMAGE
-int totalDamage = weaponDamage[bestWeapon] + bonusDamage;
+          // CALCULATE TOTAL PLAYER DAMAGE
+          int totalDamage = weaponDamage[bestWeapon] + bonusDamage;
 
-// DAMAGE MONSTER
-monsterHealth[currentRoom] -= totalDamage;
+          // DAMAGE MONSTER
+          monsterHealth[currentRoom] -= totalDamage;
 
-// DISPLAY DAMAGE
-cout << playerName << " dealt "
-     << totalDamage << " damage!" << endl;
+          // DISPLAY DAMAGE
+          cout << playerName << " dealt " << totalDamage << " damage!" << endl;
 
-            // Check if monster is defeated
-            if (monsterHealth[currentRoom] <= 0) {
+          // Check if monster is defeated
+          if (monsterHealth[currentRoom] <= 0) {
 
-                monsterHealth[currentRoom] = 0;
+            monsterHealth[currentRoom] = 0;
 
-                cout << "\nYou defeated the "
-                     << monsterNames[currentRoom] << "!" << endl;
+            cout << "\nYou defeated the " << monsterNames[currentRoom] << "!"
+                 << endl;
+          }
+
+          else {
+
+            // MONSTER FIGHTS BACK
+            cout << "\nThe " << monsterNames[currentRoom] << " attacks you!"
+                 << endl;
+
+            playerHealth -= monsterDamage[currentRoom];
+
+            cout << "The monster dealt " << monsterDamage[currentRoom]
+                 << " damage!" << endl;
+
+            if (playerHealth <= 0) {
+
+              playerHealth = 0;
+
+              cout << "\nYou have been defeated!" << endl;
+              cout << "GAME OVER!" << endl;
+
+              gameRunning = false;
+            } else {
+              cout << "Your remaining health: " << playerHealth << endl;
             }
-
-            else {
-
-                // MONSTER FIGHTS BACK
-                cout << "\nThe "
-                     << monsterNames[currentRoom]
-                     << " attacks you!" << endl;
-
-                playerHealth -= monsterDamage[currentRoom];
-
-                cout << "The monster dealt "
-                     << monsterDamage[currentRoom]
-                     << " damage!" << endl;
-
-                if (playerHealth <= 0) {
-
-                    playerHealth = 0;
-
-                    cout << "\nYou have been defeated!" << endl;
-                    cout << "GAME OVER!" << endl;
-
-                    gameRunning = false;
-                }
-                else {
-                    cout << "Your remaining health: "
-                         << playerHealth << endl;
-                }
-            }
+          }
         }
+      }
     }
-}
 
+    // MOVEMENT COMMAND
+    else if (direction != -1) {
 
-// MOVEMENT COMMAND
-else if (direction != -1) {
-
-    if (connections[currentRoom][direction] != -1) {
+      if (connections[currentRoom][direction] != -1) {
         currentRoom = connections[currentRoom][direction];
-    }
-    else {
+      } else {
         cout << "You cannot go that way!" << endl;
-    }
-}
-
-else {
-    cout << "Invalid command!" << endl;
-}
-
+      }
     }
 
-    return 0;
+    else {
+      cout << "Invalid command!" << endl;
+    }
+  }
+
+  return 0;
 }
