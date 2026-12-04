@@ -127,7 +127,21 @@ int main()
     TUNNEL_2
 };
 // PLAYER HEALTH
+// PLAYER INFORMATION
+string playerName;
+string playerClass;
+string classChoice;
+
+// PLAYER HEALTH
+int MAX_HEALTH = 100;
 int playerHealth = 100;
+
+// PLAYER DAMAGE BONUS
+int bonusDamage = 0;
+
+// POTIONS
+int healthPotions = 1;
+int POTION_HEALING = 30;
 
 // MONSTER HEALTH
 int monsterHealth[NUM_ROOMS] = {};
@@ -160,7 +174,67 @@ int weaponDamage[NUM_WEAPONS] = {
     7, //axe
     10, //riffle
 };
+    // CHARACTER CREATION
+cout << "==============================" << endl;
+cout << "      WELCOME TO THE CAVE     " << endl;
+cout << "==============================" << endl;
 
+// PLAYER NAME
+cout << "\nEnter your character's name: ";
+getline(cin, playerName);
+
+// CLASS SELECTION
+while (playerClass.empty()) {
+
+    cout << "\nSelect your character class:" << endl;
+    cout << "1. Warrior" << endl;
+    cout << "2. Ranger" << endl;
+    cout << "3. Healer" << endl;
+
+    cout << "\nEnter your choice: ";
+
+    if (!(cin >> classChoice)) {
+        return 0;
+    }
+
+    if (classChoice == "1") {
+
+        playerClass = "Warrior";
+        MAX_HEALTH = 120;
+        bonusDamage = 2;
+        healthPotions = 1;
+    }
+    else if (classChoice == "2") {
+
+        playerClass = "Ranger";
+        MAX_HEALTH = 90;
+        bonusDamage = 4;
+        healthPotions = 1;
+    }
+    else if (classChoice == "3") {
+
+        playerClass = "Healer";
+        MAX_HEALTH = 100;
+        bonusDamage = 0;
+        healthPotions = 3;
+        POTION_HEALING = 40;
+    }
+    else {
+        cout << "Invalid class! Please try again." << endl;
+    }
+}
+
+// SET STARTING HEALTH
+playerHealth = MAX_HEALTH;
+
+// DISPLAY CHARACTER INFORMATION
+cout << "\nWelcome, " << playerName << "!" << endl;
+cout << "Class: " << playerClass << endl;
+cout << "Health: " << playerHealth << endl;
+cout << "Bonus Damage: " << bonusDamage << endl;
+cout << "Health Potions: " << healthPotions << endl;
+
+cout << "\nYour adventure begins!" << endl;
     int currentRoom = CAVE_ENTERANCE;
     bool gameRunning = true;
 
@@ -178,8 +252,17 @@ if (monsterHealth[currentRoom] > 0) {
     cout << "Type 'attack' to fight!" << endl;
 }
 
-cout << "Your Health: " << playerHealth << endl;
+// DISPLAY PLAYER STATUS
+cout << "\n------------------------------" << endl;
+cout << "Name: " << playerName << endl;
+cout << "Class: " << playerClass << endl;
+cout << "Health: " << playerHealth
+     << "/" << MAX_HEALTH << endl;
+cout << "Bonus Damage: " << bonusDamage << endl;
+cout << "Potions: " << healthPotions << endl;
+cout << "------------------------------" << endl;
         cout << "\nType 'inventory' to check your weapons." << endl;
+        cout << "type 'use' to use an item" << endl;
         // Check if there are boxes in the room
 bool hasBoxes = false;
 
@@ -304,12 +387,63 @@ else if (command == "inventory") {
             empty = false;
         }
     }
-
+    if (healthPotions > 0) {
+    cout << "Health Potion x" << healthPotions << endl;
+    empty = false;
+}
     if (empty) {
         cout << "Your inventory is empty!" << endl;
     }
 }
+// USE ITEM COMMAND
+else if (command == "use") {
 
+    string itemChoice;
+
+    cout << "What would you like to use? ";
+    cin >> itemChoice;
+
+    // Convert selection to lowercase
+    for (int i = 0; i < itemChoice.length(); i++) {
+        itemChoice[i] = tolower(itemChoice[i]);
+    }
+
+    if (itemChoice == "potion" || itemChoice == "healthpotion") {
+
+        if (healthPotions <= 0) {
+            cout << "You do not have any health potions!" << endl;
+        }
+        else if (playerHealth >= MAX_HEALTH) {
+            cout << "Your health is already full!" << endl;
+        }
+        else {
+
+            int oldHealth = playerHealth;
+
+            playerHealth += POTION_HEALING;
+
+            if (playerHealth > MAX_HEALTH) {
+                playerHealth = MAX_HEALTH;
+            }
+
+            healthPotions--;
+
+            cout << "\nYou drink a health potion!" << endl;
+            cout << "You restored "
+                 << playerHealth - oldHealth
+                 << " health!" << endl;
+
+            cout << "Your health is now "
+                 << playerHealth << "/" << MAX_HEALTH << endl;
+
+            cout << "Health potions remaining: "
+                 << healthPotions << endl;
+        }
+    }
+    else {
+        cout << "You cannot use that item!" << endl;
+    }
+}
 
 // PLAYER ATTACK COMMAND
 else if (command == "attack") {
