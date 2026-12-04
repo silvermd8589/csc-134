@@ -325,51 +325,115 @@ if (command == "open") {
 
     bool foundBox = false;
 
+    cout << "\nAvailable boxes:" << endl;
+
     for (int i = 0; i < 4; i++) {
 
         if (boxRooms[i] == currentRoom && !boxOpened[i]) {
 
-            boxOpened[i] = true;
+            cout << i + 1 << ". Box " << i + 1 << endl;
             foundBox = true;
-
-            cout << "You opened box " << i + 1 << "!" << endl;
-            cout << "Inside you found a "
-                 << weaponNames[boxWeapons[i]] << "!" << endl;
-
-            break;
         }
     }
 
     if (!foundBox) {
         cout << "No unopened boxes here!" << endl;
     }
-}
+    else {
 
+        string boxChoice;
+        int selectedBox = -1;
+
+        cout << "0. Cancel" << endl;
+        cout << "Which box would you like to open? ";
+        cin >> boxChoice;
+
+        for (int i = 0; i < 4; i++) {
+            if (boxChoice == to_string(i + 1)) {
+                selectedBox = i;
+                break;
+            }
+        }
+
+        if (boxChoice == "0") {
+            cout << "You decided not to open a box." << endl;
+        }
+        else if (selectedBox >= 0 &&
+                 boxRooms[selectedBox] == currentRoom &&
+                 !boxOpened[selectedBox]) {
+
+            boxOpened[selectedBox] = true;
+
+            cout << "You opened box "
+                 << selectedBox + 1 << "!" << endl;
+
+            cout << "Inside you found a "
+                 << weaponNames[boxWeapons[selectedBox]]
+                 << "!" << endl;
+        }
+        else {
+            cout << "That box is not available!" << endl;
+        }
+    }
+}
 // TAKE WEAPON COMMAND
 else if (command == "take") {
 
     bool foundWeapon = false;
+
+    cout << "\nAvailable weapons:" << endl;
 
     for (int i = 0; i < 4; i++) {
 
         if (boxRooms[i] == currentRoom &&
             boxOpened[i] && !weaponTaken[i]) {
 
-            int weapon = boxWeapons[i];
+            cout << i + 1 << ". "
+                 << weaponNames[boxWeapons[i]]
+                 << " (Box " << i + 1 << ")" << endl;
 
-            hasWeapon[weapon] = true;
-            weaponTaken[i] = true;
             foundWeapon = true;
-
-            cout << "You picked up the "
-                 << weaponNames[weapon] << "!" << endl;
-
-            break;
         }
     }
 
     if (!foundWeapon) {
         cout << "No available weapons to collect!" << endl;
+    }
+    else {
+
+        string weaponChoice;
+        int selectedBox = -1;
+
+        cout << "0. Cancel" << endl;
+        cout << "Which weapon would you like to take? ";
+        cin >> weaponChoice;
+
+        for (int i = 0; i < 4; i++) {
+            if (weaponChoice == to_string(i + 1)) {
+                selectedBox = i;
+                break;
+            }
+        }
+
+        if (weaponChoice == "0") {
+            cout << "You decided to leave the weapons." << endl;
+        }
+        else if (selectedBox >= 0 &&
+                 boxRooms[selectedBox] == currentRoom &&
+                 boxOpened[selectedBox] &&
+                 !weaponTaken[selectedBox]) {
+
+            int weapon = boxWeapons[selectedBox];
+
+            hasWeapon[weapon] = true;
+            weaponTaken[selectedBox] = true;
+
+            cout << "You picked up the "
+                 << weaponNames[weapon] << "!" << endl;
+        }
+        else {
+            cout << "That weapon is not available!" << endl;
+        }
     }
 }
 
@@ -453,36 +517,71 @@ else if (command == "attack") {
     }
     else {
 
-        // Find the strongest weapon in inventory
-        int bestWeapon = -1;
+       // PLAYER WEAPON SELECTION
+int bestWeapon = -1;
+bool foundWeapon = false;
 
-        for (int i = 0; i < NUM_WEAPONS; i++) {
+cout << "\nSelect your weapon:" << endl;
 
-            if (hasWeapon[i]) {
+for (int i = 0; i < NUM_WEAPONS; i++) {
 
-                if (bestWeapon == -1 ||
-                    weaponDamage[i] > weaponDamage[bestWeapon]) {
+    if (hasWeapon[i]) {
 
-                    bestWeapon = i;
-                }
-            }
-        }
+        cout << i + 1 << ". "
+             << weaponNames[i]
+             << " - Damage: "
+             << weaponDamage[i] + bonusDamage
+             << endl;
 
+        foundWeapon = true;
+    }
+}
+
+if (!foundWeapon) {
+    cout << "You have no weapons!" << endl;
+    continue;
+}
+
+string weaponChoice;
+
+cout << "0. Cancel attack" << endl;
+cout << "Which weapon would you like to use? ";
+cin >> weaponChoice;
+
+if (weaponChoice == "0") {
+    cout << "You canceled your attack." << endl;
+    continue;
+}
+
+for (int i = 0; i < NUM_WEAPONS; i++) {
+
+    if (weaponChoice == to_string(i + 1) &&
+        hasWeapon[i]) {
+
+        bestWeapon = i;
+        break;
+    }
+}
         // Check if player has a weapon
         if (bestWeapon == -1) {
             cout << "You have no weapons! You cannot fight!" << endl;
         }
         else {
 
-            // PLAYER ATTACKS
-            cout << "\nYou attack the "
-                 << monsterNames[currentRoom] << " with your "
-                 << weaponNames[bestWeapon] << "!" << endl;
+          // PLAYER ATTACKS
+cout << "\n" << playerName << " attacks the "
+     << monsterNames[currentRoom] << " with a "
+     << weaponNames[bestWeapon] << "!" << endl;
 
-            monsterHealth[currentRoom] -= weaponDamage[bestWeapon];
+// CALCULATE TOTAL PLAYER DAMAGE
+int totalDamage = weaponDamage[bestWeapon] + bonusDamage;
 
-            cout << "You dealt "
-                 << weaponDamage[bestWeapon] << " damage!" << endl;
+// DAMAGE MONSTER
+monsterHealth[currentRoom] -= totalDamage;
+
+// DISPLAY DAMAGE
+cout << playerName << " dealt "
+     << totalDamage << " damage!" << endl;
 
             // Check if monster is defeated
             if (monsterHealth[currentRoom] <= 0) {
