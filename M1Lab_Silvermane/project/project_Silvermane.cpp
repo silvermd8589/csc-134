@@ -55,6 +55,7 @@ enum WEAPON {
 const string WEAPON_NAMES[NUM_WEAPONS] = {"sword", "crossbow", "axe", "rifle"};
 const int INVENTORY = -2; // FOR INVENTORY SLOT
 int main() {
+  while (true) {
   string roomNames[NUM_ROOMS] = {
       "Cave Entrance", "Tunnel 1",  "Tunnel 2",  "Wet Cave",
       "Dry Cave",      "Cold Cave", "Unknown Cave",
@@ -187,6 +188,7 @@ int main() {
       7,  // axe
       10, // rifle
   };
+  const int BARE_HAND_DAMAGE = 2;
   // CHARACTER CREATION
   clearScreen();
 
@@ -252,6 +254,7 @@ int main() {
   cout << "\nYour adventure begins!" << endl;
   int currentRoom = CAVE_ENTERANCE;
   bool gameRunning = true;
+  bool playerDefeated = false;
   bool pauseNextTurn = false;
 
   while (gameRunning) {
@@ -582,7 +585,7 @@ int main() {
 
         // PLAYER WEAPON SELECTION
         int bestWeapon = -1;
-        bool foundWeapon = false;
+        bool useBareHands = false;
 
         cout << "\nSelect your weapon:" << endl;
 
@@ -592,15 +595,11 @@ int main() {
 
             cout << i + 1 << ". " << weaponNames[i]
                  << " - Damage: " << weaponDamage[i] + bonusDamage << endl;
-
-            foundWeapon = true;
           }
         }
 
-        if (!foundWeapon) {
-          cout << "You have no weapons!" << endl;
-          continue;
-        }
+        cout << NUM_WEAPONS + 1 << ". Bare hands - Damage: "
+             << BARE_HAND_DAMAGE + bonusDamage << endl;
 
         string weaponChoice;
 
@@ -621,18 +620,25 @@ int main() {
             break;
           }
         }
+        if (weaponChoice == to_string(NUM_WEAPONS + 1)) {
+          useBareHands = true;
+        }
         // CHECK IF WEAPON SELECTION IS VALID
-        if (bestWeapon == -1) {
+        if (bestWeapon == -1 && !useBareHands) {
           cout << "Invalid weapon selection!" << endl;
         } else {
 
           // PLAYER ATTACKS
           cout << "\n"
                << playerName << " attacks the " << monsterNames[currentRoom]
-               << " with a " << weaponNames[bestWeapon] << "!" << endl;
+               << " with "
+               << (useBareHands ? "bare hands" : "a " + weaponNames[bestWeapon])
+               << "!" << endl;
 
           // CALCULATE TOTAL PLAYER DAMAGE
-          int totalDamage = weaponDamage[bestWeapon] + bonusDamage;
+          int totalDamage = (useBareHands ? BARE_HAND_DAMAGE
+                                          : weaponDamage[bestWeapon]) +
+                            bonusDamage;
 
           // DAMAGE MONSTER
           monsterHealth[currentRoom] -= totalDamage;
@@ -738,6 +744,7 @@ int main() {
               cout << "\nYou have been defeated!" << endl;
               cout << "GAME OVER!" << endl;
 
+              playerDefeated = true;
               gameRunning = false;
             } else {
               cout << "Your remaining health: " << playerHealth << endl;
@@ -806,6 +813,26 @@ int main() {
         }
       }
     }
+  }
+
+  if (!playerDefeated || !cin) {
+    break;
+  }
+
+  cin.ignore(numeric_limits<streamsize>::max(), '\n');
+  string restartChoice;
+  cout << "\nWould you like to start over with a new character? (y/n): ";
+  if (!getline(cin, restartChoice)) {
+    break;
+  }
+
+  for (char &choice : restartChoice) {
+    choice = tolower(static_cast<unsigned char>(choice));
+  }
+
+  if (restartChoice != "y" && restartChoice != "yes") {
+    break;
+  }
   }
 
   return 0;
