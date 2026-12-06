@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <cctype>
+#include <cstdlib>
+#include <limits>
 
 /*
 Notes for bugfixes, etc.
@@ -15,6 +17,16 @@ Notes for bugfixes, etc.
 */
 
 using namespace std;
+// CLEAR GAME SCREEN
+void clearScreen() {
+
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+
+}
 // SETS THE DIRECTIONS ALLOWED
 enum Direction {
   NORTH,
@@ -166,9 +178,14 @@ int main() {
       10, // rifle
   };
   // CHARACTER CREATION
-  cout << "==============================" << endl;
-  cout << "      WELCOME TO THE CAVE     " << endl;
-  cout << "==============================" << endl;
+clearScreen();
+
+cout << "============================================" << endl;
+cout << "           THE FORGOTTEN KEEPER             " << endl;
+cout << "============================================" << endl;
+cout << "\n  Some things are better left undisturbed." << endl;
+cout << "\n           Created by Daniel Silvermane" << endl;
+cout << "============================================" << endl;
 
   // PLAYER NAME
   cout << "\nEnter your character's name: ";
@@ -225,30 +242,91 @@ int main() {
   cout << "\nYour adventure begins!" << endl;
   int currentRoom = CAVE_ENTERANCE;
   bool gameRunning = true;
+ bool pauseNextTurn = false;
+
 
   while (gameRunning) {
-    cout << roomNames[currentRoom] << endl;
-    cout << roomDescriptions[currentRoom] << endl;
-    // SHOW MONSTER
-    if (monsterHealth[currentRoom] > 0) {
-      cout << "\nA " << monsterNames[currentRoom] << " is here!" << endl;
+   // PAUSE ONLY WHEN NEEDED
+if (pauseNextTurn) {
 
-      cout << "Monster Health: " << monsterHealth[currentRoom] << endl;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-      cout << "Type 'attack' to fight!" << endl;
+    cout << "\nPress ENTER to continue...";
+
+    string pauseInput;
+
+    if (!getline(cin, pauseInput)) {
+        break;
     }
+}
 
-    // DISPLAY PLAYER STATUS
-    cout << "\n------------------------------" << endl;
-    cout << "Name: " << playerName << endl;
-    cout << "Class: " << playerClass << endl;
-    cout << "Health: " << playerHealth << "/" << MAX_HEALTH << endl;
-    cout << "Bonus Damage: " << bonusDamage << endl;
-    cout << "Potions: " << healthPotions << endl;
-    cout << "------------------------------" << endl;
-    cout << "\nType 'inventory' to check your weapons." << endl;
-    cout << "type 'use' to use an item" << endl;
-    // Check if there are boxes in the room
+// CLEAR PREVIOUS SCREEN
+clearScreen();
+
+// DEFAULT TO PAUSING AFTER AN ACTION
+pauseNextTurn = true;
+    // GAME TITLE
+cout << "============================================" << endl;
+cout << "           THE FORGOTTEN KEEPER             " << endl;
+cout << "============================================" << endl;
+
+// PLAYER INFORMATION
+cout << "\nPLAYER INFORMATION" << endl;
+cout << "--------------------------------------------" << endl;
+
+cout << "Name:         " << playerName << endl;
+cout << "Class:        " << playerClass << endl;
+cout << "Health:       " << playerHealth
+     << "/" << MAX_HEALTH << endl;
+cout << "Damage Bonus: +" << bonusDamage << endl;
+cout << "Potions:      " << healthPotions << endl;
+
+// PLAYER HEALTH BAR
+cout << "Health Bar:   [";
+
+int healthBars = (playerHealth * 20) / MAX_HEALTH;
+
+for (int i = 0; i < 20; i++) {
+
+    if (i < healthBars) {
+        cout << "#";
+    }
+    else {
+        cout << "-";
+    }
+}
+
+cout << "]" << endl;
+
+// LOW HEALTH WARNING
+if (playerHealth <= MAX_HEALTH / 4) {
+    cout << "\nWARNING: Your health is low!" << endl;
+}
+
+// CURRENT LOCATION
+cout << "\n============================================" << endl;
+cout << "LOCATION: " << roomNames[currentRoom] << endl;
+cout << "============================================" << endl;
+
+cout << roomDescriptions[currentRoom] << endl;
+
+// MONSTER INFORMATION
+if (monsterHealth[currentRoom] > 0) {
+
+    cout << "\nENEMY INFORMATION" << endl;
+    cout << "--------------------------------------------" << endl;
+
+    cout << "Enemy:  " << monsterNames[currentRoom] << endl;
+    cout << "Health: " << monsterHealth[currentRoom] << endl;
+    cout << "Damage: " << monsterDamage[currentRoom] << endl;
+
+    cout << "\nType 'attack' to fight!" << endl;
+}
+
+// GENERAL COMMANDS
+cout << "\n--------------------------------------------" << endl;
+cout << "Commands: inventory | use" << endl;
+cout << "--------------------------------------------" << endl;
     // DISPLAY BOX INFORMATION
     bool hasBoxes = false;
 
@@ -723,7 +801,12 @@ else if (direction != -1) {
                  << endl;
         }
 
-        currentRoom = nextRoom;
+     currentRoom = nextRoom;
+
+// DO NOT PAUSE DURING NORMAL MOVEMENT
+if (nextRoom != BOSS_CAVE) {
+    pauseNextTurn = false;
+}
     }
 }
   }
