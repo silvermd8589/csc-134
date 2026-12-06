@@ -13,14 +13,15 @@ The current program already provides a foundation for the game. It defines four 
 •	Monster health: Each monster has its own health value. A monster is defeated when its HP reaches zero or less.
 •	Weapons and damage: Each weapon has a damage value that is subtracted from a monster's HP.
 •	Turn-based combat: The player attacks first, then the monster attacks if it is still alive.
+•	Health potion drops: Each defeated monster drops a health potion.
 •	Victory and defeat: The player wins a fight by defeating the monster. The game ends if player HP reaches zero.
 •	Final boss: The Boss Cave contains a stronger monster that provides the final challenge.
 4. Proposed Monsters
 Location	Monster	Health (HP)	Attack Damage
-Wet Cave	Cave Troll	40	5
-Dry Cave	Sand Monster	50	7
-Cold Cave	Ice Beast	65	9
-Boss Cave	Dragon	120	15
+Wet Cave	Cave Beast	70	5
+Dry Cave	Sand Monster	60	4
+Cold Cave	Ice Monster	85	6
+Boss Cave	Demon Boss	150	10
 5. Proposed Weapons
 Weapon	Damage per Hit
 Sword	5

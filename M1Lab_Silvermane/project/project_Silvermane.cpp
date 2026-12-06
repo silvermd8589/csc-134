@@ -42,11 +42,11 @@ enum WEAPON {
   SWORD,
   CROSSBOW,
   AXE,
-  RIFFLE,
+  RIFLE,
   NUM_WEAPONS,
 };
 
-const string WEAPON_NAMES[NUM_WEAPONS] = {"sword", "crossbow", "axe", "riffle"};
+const string WEAPON_NAMES[NUM_WEAPONS] = {"sword", "crossbow", "axe", "rifle"};
 const int INVENTORY = -2; // FOR INVENTORY SLOT
 int main() {
   string roomNames[NUM_ROOMS] = {
@@ -75,7 +75,7 @@ int main() {
       "Sword",
       "Crossbow",
       "Axe",
-      "Riffle",
+      "Rifle",
   };
 
   string weaponDescriptions[NUM_WEAPONS] = {
@@ -107,7 +107,7 @@ int main() {
   connections[TUNNEL_2][EAST] = BOSS_CAVE;
 
   // Weapons inside the four boxes
-  int boxWeapons[4] = {SWORD, AXE, CROSSBOW, RIFFLE};
+  int boxWeapons[4] = {SWORD, AXE, CROSSBOW, RIFLE};
 
   // Track opened boxes and collected weapons
   bool boxOpened[4] = {};
@@ -137,10 +137,10 @@ int main() {
   // MONSTER HEALTH
   int monsterHealth[NUM_ROOMS] = {};
 
-  monsterHealth[WET_CAVE] = 30;
-  monsterHealth[DRY_CAVE] = 25;
-  monsterHealth[COLD_CAVE] = 35;
-  monsterHealth[BOSS_CAVE] = 60;
+  monsterHealth[WET_CAVE] = 70;
+  monsterHealth[DRY_CAVE] = 60;
+  monsterHealth[COLD_CAVE] = 85;
+  monsterHealth[BOSS_CAVE] = 150;
 
   // MONSTER NAMES
   string monsterNames[NUM_ROOMS];
@@ -163,7 +163,7 @@ int main() {
       5,  // sword
       6,  // crossbow
       7,  // axe
-      10, // riffle
+      10, // rifle
   };
   // CHARACTER CREATION
   cout << "==============================" << endl;
@@ -554,16 +554,96 @@ int main() {
           // DISPLAY DAMAGE
           cout << playerName << " dealt " << totalDamage << " damage!" << endl;
 
-          // Check if monster is defeated
-          if (monsterHealth[currentRoom] <= 0) {
+         // CHECK IF MONSTER IS DEFEATED
+if (monsterHealth[currentRoom] <= 0) {
 
-            monsterHealth[currentRoom] = 0;
+    monsterHealth[currentRoom] = 0;
 
-            cout << "\nYou defeated the " << monsterNames[currentRoom] << "!"
-                 << endl;
-          }
+    cout << "\nYou defeated the " << monsterNames[currentRoom]
+         << "!" << endl;
 
-          else {
+    // FINAL GAME ENDING
+    if (currentRoom == BOSS_CAVE &&
+        monsterHealth[WET_CAVE] == 0 &&
+        monsterHealth[DRY_CAVE] == 0 &&
+        monsterHealth[COLD_CAVE] == 0) {
+
+        cout << "\n========================================" << endl;
+        cout << "       THE CURSE OF THE KEEPER" << endl;
+        cout << "========================================" << endl;
+
+        cout << "\nAs the Demon falls, the cave grows silent."
+             << endl;
+
+        cout << "With its final breath, the Demon begins to speak."
+             << endl;
+
+        cout << "\n\"Foolish mortal...\"" << endl;
+
+        cout << "\"I was never here to harm your kind.\"" << endl;
+
+        cout << "\"I was the Keeper of these caves.\"" << endl;
+
+        cout << "\"The creatures you slaughtered were its guardians.\""
+             << endl;
+
+        cout << "\"You entered our home, stole our belongings,"
+             << endl;
+
+        cout << "and murdered those who sought only to defend it.\""
+             << endl;
+
+        cout << "\nThe ground begins to shake beneath your feet."
+             << endl;
+
+        cout << "The tunnels collapse, sealing every escape."
+             << endl;
+
+        cout << "A darkness begins to consume your body."
+             << endl;
+
+        cout << "\n\"Every cave must have a Keeper.\"" << endl;
+
+        cout << "\"By taking my life, you have inherited my curse.\""
+             << endl;
+
+        cout << "\"Now you shall remain here for eternity.\""
+             << endl;
+
+        cout << "\nYour weapons fall from your hands." << endl;
+        cout << "Your humanity slowly fades away." << endl;
+
+        cout << "You realize the Demon was not the monster..."
+             << endl;
+
+        cout << "\nYou were." << endl;
+
+        cout << "\n========================================" << endl;
+        cout << "       YOUR FATE HAS BEEN SEALED" << endl;
+        cout << "========================================" << endl;
+
+        cout << "\nName: " << playerName << endl;
+        cout << "Former Class: " << playerClass << endl;
+        cout << "New Class: Keeper of the Cave" << endl;
+        cout << "Sentence: Eternity" << endl;
+
+        cout << "\nYour adventure has ended." << endl;
+        cout << "Your punishment has only just begun." << endl;
+
+        cout << "\n             THE END" << endl;
+
+        gameRunning = false;
+        continue;
+    }
+
+    // REWARD FOR DEFEATING REGULAR MONSTERS
+    healthPotions++;
+
+    cout << "The monster dropped a health potion! You now have "
+         << healthPotions << "." << endl;
+}
+          // CHECK IF ALL REQUIRED MONSTERS ARE DEFEATED
+          if (monsterHealth[currentRoom] > 0) {
 
             // MONSTER FIGHTS BACK
             cout << "\nThe " << monsterNames[currentRoom] << " attacks you!"
@@ -586,23 +666,66 @@ int main() {
               cout << "Your remaining health: " << playerHealth << endl;
             }
           }
+
+          if (currentRoom != BOSS_CAVE &&
+              monsterHealth[WET_CAVE] == 0 &&
+              monsterHealth[DRY_CAVE] == 0 &&
+              monsterHealth[COLD_CAVE] == 0) {
+            cout << "\nYou hear a loud rumbling sound!" << endl;
+            cout << "The door to the Boss Cave has opened!" << endl;
+            cout << "You may now challenge the Demon Boss!" << endl;
+          }
         }
       }
     }
 
     // MOVEMENT COMMAND
-    else if (direction != -1) {
+else if (direction != -1) {
 
-      if (connections[currentRoom][direction] != -1) {
-        currentRoom = connections[currentRoom][direction];
-      } else {
+    int nextRoom = connections[currentRoom][direction];
+
+    // CHECK IF DIRECTION IS VALID
+    if (nextRoom == -1) {
+
         cout << "You cannot go that way!" << endl;
-      }
     }
 
-    else {
-      cout << "Invalid command!" << endl;
+    // CHECK IF BOSS CAVE IS LOCKED
+    else if (nextRoom == BOSS_CAVE &&
+            (monsterHealth[WET_CAVE] > 0 ||
+             monsterHealth[DRY_CAVE] > 0 ||
+             monsterHealth[COLD_CAVE] > 0)) {
+
+        cout << "\nThe Boss Cave is locked!" << endl;
+        cout << "You must defeat the following monsters:"
+             << endl;
+
+        if (monsterHealth[WET_CAVE] > 0) {
+            cout << "- Cave Beast" << endl;
+        }
+
+        if (monsterHealth[DRY_CAVE] > 0) {
+            cout << "- Sand Monster" << endl;
+        }
+
+        if (monsterHealth[COLD_CAVE] > 0) {
+            cout << "- Ice Monster" << endl;
+        }
     }
+
+    // ALLOW PLAYER TO ENTER
+    else {
+
+        if (nextRoom == BOSS_CAVE) {
+            cout << "\nThe Boss Cave has been unlocked!"
+                 << endl;
+            cout << "Prepare for your final battle!"
+                 << endl;
+        }
+
+        currentRoom = nextRoom;
+    }
+}
   }
 
   return 0;
