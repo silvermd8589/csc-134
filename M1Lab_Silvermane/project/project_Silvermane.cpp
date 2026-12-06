@@ -6,7 +6,7 @@
 
 /*
 Notes for bugfixes, etc.
-
+rename Boss cave until unlocked
 
 
 */
@@ -755,7 +755,7 @@ int main() {
           cout << "- Cave Beast" << endl;
         }
 
-        if (monsterHealth[DRY_CAVE] > 0) {
+        if (monsterHealth[DRY_CAVE] > 0) {Moo
           cout << "- Sand Monster" << endl;
         }
 
