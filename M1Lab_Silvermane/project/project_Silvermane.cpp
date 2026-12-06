@@ -57,19 +57,24 @@ const int INVENTORY = -2; // FOR INVENTORY SLOT
 int main() {
   string roomNames[NUM_ROOMS] = {
       "Cave Entrance", "Tunnel 1",  "Tunnel 2",  "Wet Cave",
-      "Dry Cave",      "Cold Cave", "Boss Cave",
+      "Dry Cave",      "Cold Cave", "Unknown Cave",
   };
 
   string roomDescriptions[NUM_ROOMS] = {
-      "A wide opening with a sign that reads BEWARE ENTER AT YOUR OWN RISK",
-      "A long dark tunnel with noises echoing all around, with boxes all round",
-      "A long dark tunnel with noises echoing all around, with boxes all round",
-      "A Wet Cave that holds a monster that is big and growling",
-      "A Dry Cave that is so dry you need Chap-Stick also there is something "
-      "that is hiding in the sand",
-      "A Cold Cave full of snow and ice. There is something making noise but "
-      "you can not see it",
-      "This is the Boss Cave beware i hope you got a weapon!",
+      "A weathered sign warns: BEWARE, ENTER AT YOUR OWN RISK. Cold drafts "
+      "stir the dust beneath the cave's yawning entrance.",
+      "Cramped stone walls squeeze together as distant claws scrape across "
+      "the darkness. A few abandoned supply boxes sit along the side of the "
+      "tunnel.",
+      "A solid stone ceiling arches over the passage. Pale green fungi glow "
+      "along the walls, illuminating old boxes and marks from something large.",
+      "Water drips from towering rocks while ripples disturb a black pool. "
+      "A deep growl rolls out from the cavern beyond.",
+      "Fine sand swirls across the dry stone floor, filling footprints almost "
+      "as soon as they appear. Something moves beneath the dunes.",
+      "Jagged ice chokes the path and frost covers every ledge. A heavy "
+      "shuffling echo comes from within the frozen cave.",
+      "A sealed passage waits beyond the darkness.",
   };
 
   string weaponNames[NUM_WEAPONS] = {
@@ -150,6 +155,22 @@ int main() {
   monsterNames[DRY_CAVE] = "Sand Monster";
   monsterNames[COLD_CAVE] = "Ice Monster";
   monsterNames[BOSS_CAVE] = "Demon Boss";
+
+  // MONSTER DESCRIPTIONS
+  string monsterDescriptions[NUM_ROOMS];
+
+  monsterDescriptions[WET_CAVE] =
+      "A towering, moss-covered predator crouches near the water. Its "
+      "glowing eyes never leave you.";
+  monsterDescriptions[DRY_CAVE] =
+      "A shifting body of sand and bone rises from the dunes. Twin red "
+      "lights burn in its unfinished face.";
+  monsterDescriptions[COLD_CAVE] =
+      "A massive creature encased in blue frost charges through the ice. "
+      "Steam escapes from every breath.";
+  monsterDescriptions[BOSS_CAVE] =
+      "A towering demon steps from the shadows, its ember-bright eyes fixed "
+      "on you. The air grows heavy as it raises its claws to strike.";
 
   // MONSTER ATTACK DAMAGE
   int monsterDamage[NUM_ROOMS] = {};
@@ -305,6 +326,7 @@ int main() {
       cout << "Enemy:  " << monsterNames[currentRoom] << endl;
       cout << "Health: " << monsterHealth[currentRoom] << endl;
       cout << "Damage: " << monsterDamage[currentRoom] << endl;
+      cout << monsterDescriptions[currentRoom] << endl;
 
       cout << "\nType 'attack' to fight!" << endl;
     }
@@ -724,6 +746,10 @@ int main() {
 
           if (currentRoom != BOSS_CAVE && monsterHealth[WET_CAVE] == 0 &&
               monsterHealth[DRY_CAVE] == 0 && monsterHealth[COLD_CAVE] == 0) {
+            roomNames[BOSS_CAVE] = "Boss Cave";
+            roomDescriptions[BOSS_CAVE] =
+                "A vast chamber of black stone opens before you. Chains hang "
+                "from the ceiling, and the Demon Boss waits in the darkness.";
             cout << "\nYou hear a loud rumbling sound!" << endl;
             cout << "The door to the Boss Cave has opened!" << endl;
             cout << "You may now challenge the Demon Boss!" << endl;
@@ -748,14 +774,14 @@ int main() {
                (monsterHealth[WET_CAVE] > 0 || monsterHealth[DRY_CAVE] > 0 ||
                 monsterHealth[COLD_CAVE] > 0)) {
 
-        cout << "\nThe Boss Cave is locked!" << endl;
+        cout << "\nThe sealed passage is locked!" << endl;
         cout << "You must defeat the following monsters:" << endl;
 
         if (monsterHealth[WET_CAVE] > 0) {
           cout << "- Cave Beast" << endl;
         }
 
-        if (monsterHealth[DRY_CAVE] > 0) {Moo
+        if (monsterHealth[DRY_CAVE] > 0) {
           cout << "- Sand Monster" << endl;
         }
 
