@@ -6,7 +6,6 @@
 
 /*
 Notes for bugfixes, etc.
-rename Boss cave until unlocked
 
 
 */
